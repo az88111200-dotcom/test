@@ -217,6 +217,29 @@
     padding: 10px 0 28px;
   }
 
+  .animal-card {
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 7rem;
+    margin: 0 auto 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+    animation: bounce 1.2s ease infinite alternate;
+    position: relative;
+  }
+  .animal-name-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 30px;
+    color: white;
+    font-weight: 800;
+    font-size: 1rem;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
   .result-emoji { font-size: 4.5rem; margin-bottom: 12px; display: block; animation: bounce 1s ease infinite alternate; }
   @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
 
@@ -712,7 +735,7 @@ const ENNEA_QUESTIONS = [
 // ════════════════════════════════════════════
 const DISC_RESULT = {
   D: {
-    emoji: "🦁", name: "主導型 Dominance",
+    emoji: "🦁", animal: "🦁", animalName: "獅子", animalBg: "linear-gradient(135deg, #ff9a3c, #ff6b1a)", name: "主導型 Dominance",
     tagline: "天生的領導者，勇敢無懼的挑戰者",
     traits: ["果斷", "直接", "競爭心強", "目標導向", "勇於承擔"],
     color: "#e05a1e",
@@ -720,7 +743,7 @@ const DISC_RESULT = {
     careers: ["創業家", "CEO/總經理", "律師", "業務主管", "運動員", "政治人物", "專案經理"],
   },
   I: {
-    emoji: "🦋", name: "影響型 Influence",
+    emoji: "🦋", animal: "🦚", animalName: "孔雀", animalBg: "linear-gradient(135deg, #43e97b, #38d4a0)", name: "影響型 Influence",
     tagline: "充滿魅力的人際達人，點亮每個場合的太陽",
     traits: ["熱情", "樂觀", "說服力強", "創意豐富", "善於激勵"],
     color: "#e0951e",
@@ -728,7 +751,7 @@ const DISC_RESULT = {
     careers: ["行銷/廣告", "公關", "演員/主持人", "教師/講師", "業務", "社群媒體創作者", "品牌設計師"],
   },
   S: {
-    emoji: "🌳", name: "穩健型 Steadiness",
+    emoji: "🌳", animal: "🐨", animalName: "無尾熊", animalBg: "linear-gradient(135deg, #56ab2f, #a8e063)", name: "穩健型 Steadiness",
     tagline: "溫暖可靠的守護者，讓團隊穩如磐石",
     traits: ["耐心", "忠誠", "善於傾聽", "穩定可靠", "重視關係"],
     color: "#2e9e50",
@@ -736,7 +759,7 @@ const DISC_RESULT = {
     careers: ["諮商師/心理師", "社工", "護理師", "人資", "行政", "老師", "客服", "家庭治療師"],
   },
   C: {
-    emoji: "🔬", name: "謹慎型 Conscientiousness",
+    emoji: "🔬", animal: "🦉", animalName: "貓頭鷹", animalBg: "linear-gradient(135deg, #4776e6, #8e54e9)", name: "謹慎型 Conscientiousness",
     tagline: "精準嚴謹的完美主義者，追求卓越的分析高手",
     traits: ["細心", "分析力強", "高標準", "系統化", "追求完美"],
     color: "#1e56e0",
@@ -949,7 +972,8 @@ function renderDiscResult() {
 
   app.innerHTML = `
     <div class="result-hero">
-      <span class="result-emoji">${r.emoji}</span>
+      <div class="animal-card" style="background:${r.animalBg}">${r.animal}</div>
+      <div class="animal-name-badge" style="background:${r.animalBg}">${r.animalName}</div>
       <div class="result-type">${r.name}</div>
       <div class="result-tagline">${r.tagline}</div>
       <div class="trait-tags">${r.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('')}</div>
