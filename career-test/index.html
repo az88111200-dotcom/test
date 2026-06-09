@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌟 生涯探索測驗</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+    background-size: 400% 400%;
+    animation: gradientShift 8s ease infinite;
+  }
+
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 28px;
+    padding: 40px;
+    width: 100%;
+    box-shadow: 0 25px 60px rgba(0,0,0,0.2);
+    animation: cardIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── 首頁 ── */
+  .home-title {
+    text-align: center;
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #667eea, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .home-subtitle {
+    text-align: center;
+    color: #888;
+    font-size: 1rem;
+    margin-bottom: 36px;
+  }
+
+  .test-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .test-card {
+    border-radius: 20px;
+    padding: 28px 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 3px solid transparent;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .test-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.12;
+    transition: opacity 0.3s;
+  }
+
+  .test-card:hover { transform: translateY(-6px); border-color: currentColor; }
+  .test-card:hover::before { opacity: 0.2; }
+
+  .disc-card { background: linear-gradient(135deg, #fff5f0, #ffe0cc); color: #e05a1e; }
+  .disc-card::before { background: #e05a1e; }
+  .ennea-card { background: linear-gradient(135deg, #f0f5ff, #cce0ff); color: #1e56e0; }
+  .ennea-card::before { background: #1e56e0; }
+
+  .test-card .emoji { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .test-card .t-name { font-size: 1.3rem; font-weight: 800; margin-bottom: 6px; }
+  .test-card .t-desc { font-size: 0.82rem; opacity: 0.75; line-height: 1.5; }
+  .test-card .t-count { margin-top: 12px; font-size: 0.8rem; font-weight: 700;
+    background: rgba(255,255,255,0.7); border-radius: 30px; padding: 4px 14px; display: inline-block; }
+
+  .start-all-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, #667eea, #f093fb);
+    color: white;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+  }
+
+  .start-all-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(102,126,234,0.5); }
+
+  /* ── 測驗進行中 ── */
+  .test-header { margin-bottom: 28px; }
+
+  .test-label {
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-wrap {
+    background: #f0f0f0;
+    border-radius: 30px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 30px;
+    transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    background: linear-gradient(90deg, #667eea, #f093fb);
+  }
+
+  .progress-text {
+    font-size: 0.78rem;
+    color: #aaa;
+    text-align: right;
+  }
+
+  .question-num {
+    font-size: 0.9rem;
+    color: #bbb;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .question-text {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #222;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    min-height: 60px;
+  }
+
+  .options-list { display: flex; flex-direction: column; gap: 13px; }
+
+  .option-btn {
+    background: #f8f8fc;
+    border: 2.5px solid #e8e8f0;
+    border-radius: 16px;
+    padding: 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-size: 0.98rem;
+    color: #333;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .option-btn:hover {
+    border-color: #667eea;
+    background: #f0f0ff;
+    transform: translateX(8px);
+    box-shadow: 0 4px 20px rgba(102,126,234,0.2);
+  }
+
+  .option-btn.selected {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #667eea15, #f093fb15);
+    color: #4a4aff;
+    font-weight: 700;
+  }
+
+  .option-label {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #f093fb);
+    color: white;
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── 結果頁 ── */
+  .result-hero {
+    text-align: center;
+    padding: 10px 0 28px;
+  }
+
+  .result-emoji { font-size: 4.5rem; margin-bottom: 12px; display: block; animation: bounce 1s ease infinite alternate; }
+  @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+
+  .result-type {
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #667eea, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+
+  .result-tagline {
+    font-size: 1rem;
+    color: #888;
+    margin-bottom: 20px;
+  }
+
+  .trait-tags { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 24px; }
+  .trait-tag {
+    background: linear-gradient(135deg, #667eea20, #f093fb20);
+    border: 1.5px solid #667eea40;
+    color: #5a5aee;
+    border-radius: 30px;
+    padding: 6px 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  .score-bars { margin-bottom: 28px; }
+  .score-row { margin-bottom: 14px; }
+  .score-row-label { display: flex; justify-content: space-between; margin-bottom: 5px; }
+  .score-row-label span:first-child { font-size: 0.9rem; font-weight: 700; color: #444; }
+  .score-row-label span:last-child { font-size: 0.85rem; color: #888; }
+  .score-bar-bg { background: #f0f0f0; border-radius: 30px; height: 12px; overflow: hidden; }
+  .score-bar-val {
+    height: 100%;
+    border-radius: 30px;
+    transition: width 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: barGrow 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  @keyframes barGrow { from { width: 0 !important; } }
+
+  .desc-box {
+    background: linear-gradient(135deg, #f8f8ff, #fff5ff);
+    border-left: 5px solid;
+    border-radius: 0 16px 16px 0;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #444;
+  }
+
+  .career-section h3 { font-size: 1rem; font-weight: 800; color: #555; margin-bottom: 12px; }
+  .career-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .career-tag {
+    background: #f0f7ff;
+    border: 1.5px solid #b0d0ff;
+    color: #3366cc;
+    border-radius: 10px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .action-row { display: flex; gap: 12px; margin-top: 28px; }
+  .btn-primary {
+    flex: 1;
+    padding: 16px;
+    background: linear-gradient(135deg, #667eea, #f093fb);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(102,126,234,0.4); }
+  .btn-secondary {
+    flex: 1;
+    padding: 16px;
+    background: white;
+    color: #667eea;
+    border: 2.5px solid #667eea;
+    border-radius: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover { background: #f0f0ff; transform: translateY(-3px); }
+
+  .section-divider {
+    text-align: center;
+    color: #ccc;
+    font-size: 0.85rem;
+    margin: 20px 0;
+    position: relative;
+  }
+  .section-divider::before, .section-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: #eee;
+  }
+  .section-divider::before { left: 0; }
+  .section-divider::after { right: 0; }
+
+  @media (max-width: 520px) {
+    .card { padding: 24px 18px; }
+    .test-grid { grid-template-columns: 1fr; }
+    .home-title { font-size: 1.8rem; }
+    .question-text { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card" id="app"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+//  資料：DISC 測驗（20 題）
+// ════════════════════════════════════════════
+const DISC_QUESTIONS = [
+  {
+    text: "🎯 當你面對一個新任務時，你最容易的反應是？",
+    options: [
+      { text: "馬上決定方向，帶頭行動", type: "D" },
+      { text: "找人討論，激勵大家一起做", type: "I" },
+      { text: "先確認流程和分工，穩步進行", type: "S" },
+      { text: "收集資料，仔細規劃後再動作", type: "C" },
+    ]
+  },
+  {
+    text: "🌟 朋友最常形容你是哪種人？",
+    options: [
+      { text: "果斷、有魄力、不怕挑戰", type: "D" },
+      { text: "開朗、有感染力、帶動氣氛", type: "I" },
+      { text: "溫和、可靠、讓人感到安心", type: "S" },
+      { text: "細心、認真、做事一絲不苟", type: "C" },
+    ]
+  },
+  {
+    text: "💬 在開會討論時，你通常扮演什麼角色？",
+    options: [
+      { text: "主導方向，快速下結論", type: "D" },
+      { text: "活躍氣氛，提出各種創意", type: "I" },
+      { text: "聆聽大家意見，維持和諧", type: "S" },
+      { text: "整理資料，提供分析意見", type: "C" },
+    ]
+  },
+  {
+    text: "😤 遇到壓力時，你最常出現什麼反應？",
+    options: [
+      { text: "更強硬地推動事情前進", type: "D" },
+      { text: "找人聊聊，尋求情緒支持", type: "I" },
+      { text: "默默承受，不想造成別人麻煩", type: "S" },
+      { text: "反覆檢查細節，確認沒有錯誤", type: "C" },
+    ]
+  },
+  {
+    text: "🏆 你最想要的工作成就感是？",
+    options: [
+      { text: "帶領團隊達成重大目標", type: "D" },
+      { text: "被大家認可、喜歡，建立好人緣", type: "I" },
+      { text: "讓團隊順利、大家都開心", type: "S" },
+      { text: "完成一項高品質、零錯誤的作品", type: "C" },
+    ]
+  },
+  {
+    text: "🚀 你更偏向哪種工作方式？",
+    options: [
+      { text: "快速行動，邊做邊調整", type: "D" },
+      { text: "靈活有趣，跟人互動多", type: "I" },
+      { text: "步驟清楚，有固定的節奏", type: "S" },
+      { text: "嚴謹系統，追求完美", type: "C" },
+    ]
+  },
+  {
+    text: "🎭 在一個派對上，你最可能在做什麼？",
+    options: [
+      { text: "到處認識新朋友、主導話題", type: "D" },
+      { text: "成為全場焦點，說笑話逗大家", type: "I" },
+      { text: "跟熟悉的朋友深聊，享受自在", type: "S" },
+      { text: "安靜觀察，只跟少數人深入交流", type: "C" },
+    ]
+  },
+  {
+    text: "📋 你怎麼看待「規則」？",
+    options: [
+      { text: "規則是用來突破的，我要創造新規則", type: "D" },
+      { text: "規則是參考，但不能限制創意", type: "I" },
+      { text: "規則讓大家有共識，應該遵守", type: "S" },
+      { text: "規則有其道理，我會深入理解後遵循", type: "C" },
+    ]
+  },
+  {
+    text: "🤝 你在團隊中最重視什麼？",
+    options: [
+      { text: "效率和執行力，不拖延", type: "D" },
+      { text: "氣氛活絡，大家有熱情", type: "I" },
+      { text: "穩定合作，彼此信任", type: "S" },
+      { text: "品質標準，大家都認真", type: "C" },
+    ]
+  },
+  {
+    text: "💡 你更喜歡哪種解決問題的方式？",
+    options: [
+      { text: "直接面對問題，快速找解法", type: "D" },
+      { text: "腦力激盪，集思廣益", type: "I" },
+      { text: "依照過去成功的方法來處理", type: "S" },
+      { text: "蒐集充分資訊後，制定最佳方案", type: "C" },
+    ]
+  },
+  {
+    text: "😊 讓你最有成就感的事情是？",
+    options: [
+      { text: "達成困難目標，超越自己或對手", type: "D" },
+      { text: "讓別人開心、被他人喜愛", type: "I" },
+      { text: "守護重要的人，維持穩定生活", type: "S" },
+      { text: "把一件事做到完美無缺", type: "C" },
+    ]
+  },
+  {
+    text: "🌱 你的學習方式比較偏向？",
+    options: [
+      { text: "直接實作，從錯誤中快速學習", type: "D" },
+      { text: "聽人分享、看有趣的影片", type: "I" },
+      { text: "按部就班、有人帶著走", type: "S" },
+      { text: "深入鑽研、弄清楚每個細節", type: "C" },
+    ]
+  },
+  {
+    text: "⚡ 別人說你讓他們感到有點難搞是因為你？",
+    options: [
+      { text: "太強勢，不太接受別人意見", type: "D" },
+      { text: "話太多，有點不切實際", type: "I" },
+      { text: "太保守，不願意嘗試新東西", type: "S" },
+      { text: "太挑剔，標準太高", type: "C" },
+    ]
+  },
+  {
+    text: "🎯 對你來說，「成功」最接近的定義是？",
+    options: [
+      { text: "掌控局面，創造影響力", type: "D" },
+      { text: "得到大家的認同與歡迎", type: "I" },
+      { text: "生活穩定，身邊的人都好", type: "S" },
+      { text: "持續進步，達到高品質標準", type: "C" },
+    ]
+  },
+  {
+    text: "🔥 你通常用什麼方式說服別人？",
+    options: [
+      { text: "直接講出結果和效益", type: "D" },
+      { text: "用熱情和故事打動對方", type: "I" },
+      { text: "給對方時間，耐心建立信任", type: "S" },
+      { text: "提供完整的數據和邏輯", type: "C" },
+    ]
+  },
+  {
+    text: "🎨 你選擇工作更在意哪個條件？",
+    options: [
+      { text: "有挑戰性、可以做決策", type: "D" },
+      { text: "有創意空間、能跟人互動", type: "I" },
+      { text: "環境穩定、同事友善", type: "S" },
+      { text: "有明確標準、能深度鑽研", type: "C" },
+    ]
+  },
+  {
+    text: "🌊 你面對改變時的感受？",
+    options: [
+      { text: "興奮！改變代表新機會", type: "D" },
+      { text: "好奇！說不定有新鮮的體驗", type: "I" },
+      { text: "有點擔心，需要時間適應", type: "S" },
+      { text: "謹慎評估，確認影響再接受", type: "C" },
+    ]
+  },
+  {
+    text: "🤔 你認為自己最大的優勢是？",
+    options: [
+      { text: "執行力強、有領導魄力", type: "D" },
+      { text: "能激勵他人、創意無限", type: "I" },
+      { text: "耐心穩健、值得信賴", type: "S" },
+      { text: "細心嚴謹、分析能力強", type: "C" },
+    ]
+  },
+  {
+    text: "💼 你最不能接受的工作情境是？",
+    options: [
+      { text: "被人過度控制、沒有決定權", type: "D" },
+      { text: "孤立無援、無法和人互動", type: "I" },
+      { text: "充滿衝突、人際關係緊張", type: "S" },
+      { text: "標準不清楚、品質要求低落", type: "C" },
+    ]
+  },
+  {
+    text: "🌈 你理想中的人生畫面是？",
+    options: [
+      { text: "站在舞台中央，帶領一群人創造歷史", type: "D" },
+      { text: "到處旅行交朋友，充滿歡笑與故事", type: "I" },
+      { text: "家人在身邊，生活平靜且充實", type: "S" },
+      { text: "在某個領域成為頂尖專家，深受尊重", type: "C" },
+    ]
+  },
+];
+
+// ════════════════════════════════════════════
+//  資料：九型人格測驗（27 題，每型 3 題）
+// ════════════════════════════════════════════
+const ENNEA_QUESTIONS = [
+  // Type 1
+  { text: "📋 你是否常常覺得「事情應該要做得更好、更正確」？", options: [
+    { text: "非常符合，我會主動指出問題並改善", type: 1 },
+    { text: "有時候，但我不會主動表達", type: 0 },
+    { text: "不太符合，我比較隨性", type: 0 },
+    { text: "完全不是，我接受不完美", type: 0 },
+  ]},
+  { text: "⚖️ 面對不公平的事情，你通常？", options: [
+    { text: "很難忍受，想要馬上糾正", type: 1 },
+    { text: "會生氣，但不一定行動", type: 0 },
+    { text: "覺得難過但選擇沉默", type: 0 },
+    { text: "接受現實，繼續前進", type: 0 },
+  ]},
+  { text: "✅ 你對「錯誤」的態度是？", options: [
+    { text: "非常在意，盡力避免出錯", type: 1 },
+    { text: "一般在意，出錯了改掉就好", type: 0 },
+    { text: "不太在意，差不多就好", type: 0 },
+    { text: "完全不在意，錯了再說", type: 0 },
+  ]},
+  // Type 2
+  { text: "🤝 當身邊的人有困難時，你最常做什麼？", options: [
+    { text: "主動提供幫助，甚至不需要對方開口", type: 2 },
+    { text: "等對方開口，我再幫", type: 0 },
+    { text: "給建議，但實際幫助有限", type: 0 },
+    { text: "讓對方自己解決，我不多管", type: 0 },
+  ]},
+  { text: "💕 你在關係中最害怕的是？", options: [
+    { text: "不被需要、被人遺忘或疏遠", type: 2 },
+    { text: "被人批評或否定", type: 0 },
+    { text: "失去掌控感", type: 0 },
+    { text: "與人發生衝突", type: 0 },
+  ]},
+  { text: "🌸 你最容易從哪件事獲得滿足感？", options: [
+    { text: "幫助別人、讓對方感受到被關愛", type: 2 },
+    { text: "完成困難的目標", type: 0 },
+    { text: "學到新知識、理解事物", type: 0 },
+    { text: "獨處、安靜反思", type: 0 },
+  ]},
+  // Type 3
+  { text: "🏆 你最在意別人如何評價你？", options: [
+    { text: "非常在意，我希望被視為成功且有能力的人", type: 3 },
+    { text: "有點在意，但不到很在意", type: 0 },
+    { text: "只在意少數人的看法", type: 0 },
+    { text: "完全不在意他人眼光", type: 0 },
+  ]},
+  { text: "💼 面對工作或課業，你的驅動力主要來自？", options: [
+    { text: "渴望被認可、成為最優秀的那個", type: 3 },
+    { text: "對內容本身感興趣", type: 0 },
+    { text: "為了安全感或穩定", type: 0 },
+    { text: "幫助他人的成就感", type: 0 },
+  ]},
+  { text: "🎭 你是否會因應不同場合調整自己的形象？", options: [
+    { text: "是的，我很擅長適應不同場合的需求", type: 3 },
+    { text: "偶爾會，但不是刻意的", type: 0 },
+    { text: "不太會，我比較做自己", type: 0 },
+    { text: "完全不會，我只有一種樣子", type: 0 },
+  ]},
+  // Type 4
+  { text: "🎨 你常常覺得自己與眾不同、格格不入嗎？", options: [
+    { text: "是的，我覺得沒有人真正理解我", type: 4 },
+    { text: "偶爾這樣覺得", type: 0 },
+    { text: "不太有這種感受", type: 0 },
+    { text: "從來沒有，我很容易融入", type: 0 },
+  ]},
+  { text: "🌊 你的情緒起伏通常？", options: [
+    { text: "很明顯，情緒豐富且深刻", type: 4 },
+    { text: "一般，有起伏但不誇張", type: 0 },
+    { text: "比較平穩，不太大起大落", type: 0 },
+    { text: "很穩定，很少有強烈情緒", type: 0 },
+  ]},
+  { text: "✨ 對你來說，「美感和真實」有多重要？", options: [
+    { text: "非常重要，我追求有深度、有獨特美感的事物", type: 4 },
+    { text: "有點重要，但不是最優先", type: 0 },
+    { text: "普通，功能比美感重要", type: 0 },
+    { text: "不重要，實用就好", type: 0 },
+  ]},
+  // Type 5
+  { text: "📚 你傾向透過什麼方式面對不確定的情況？", options: [
+    { text: "大量蒐集資訊，深入理解後再行動", type: 5 },
+    { text: "問別人意見", type: 0 },
+    { text: "直接試試看", type: 0 },
+    { text: "相信直覺", type: 0 },
+  ]},
+  { text: "🔍 你對「獨處」的感受是？", options: [
+    { text: "非常需要，獨處讓我充電", type: 5 },
+    { text: "需要一些，但也喜歡社交", type: 0 },
+    { text: "比較喜歡有人陪", type: 0 },
+    { text: "不喜歡獨處，感覺孤單", type: 0 },
+  ]},
+  { text: "🧠 你的思考模式偏向？", options: [
+    { text: "深度分析，喜歡理解底層邏輯", type: 5 },
+    { text: "廣泛聯想，喜歡連結不同想法", type: 0 },
+    { text: "實際導向，關注眼前的事", type: 0 },
+    { text: "感性直覺，靠感受做判斷", type: 0 },
+  ]},
+  // Type 6
+  { text: "🔐 你是否常常思考「如果出了問題怎麼辦」？", options: [
+    { text: "是的，我習慣預想風險和最壞情況", type: 6 },
+    { text: "有時候，但不是很頻繁", type: 0 },
+    { text: "很少，我傾向正面思考", type: 0 },
+    { text: "從不，活在當下最重要", type: 0 },
+  ]},
+  { text: "🛡️ 你在關係中最重視什麼？", options: [
+    { text: "忠誠和可靠，我需要能信任的人", type: 6 },
+    { text: "情感連結和理解", type: 0 },
+    { text: "共同成長和激勵", type: 0 },
+    { text: "自由和空間", type: 0 },
+  ]},
+  { text: "⚡ 面對權威（老師、主管），你通常？", options: [
+    { text: "矛盾，有時依賴有時質疑", type: 6 },
+    { text: "尊重，願意配合", type: 0 },
+    { text: "挑戰，主動表達不同意見", type: 0 },
+    { text: "忽略，做自己的事", type: 0 },
+  ]},
+  // Type 7
+  { text: "🎉 你面對未來的心態？", options: [
+    { text: "充滿期待！未來有無限可能", type: 7 },
+    { text: "樂觀，但也有點擔心", type: 0 },
+    { text: "比較謹慎，先做好準備", type: 0 },
+    { text: "不確定，未來難以預測", type: 0 },
+  ]},
+  { text: "🌈 你最難以忍受的感受是？", options: [
+    { text: "無聊和限制，被困住的感覺", type: 7 },
+    { text: "被拒絕和孤立", type: 0 },
+    { text: "失去掌控", type: 0 },
+    { text: "自己做錯事", type: 0 },
+  ]},
+  { text: "💫 你在做決定時偏向？", options: [
+    { text: "直覺式、快速決定，保留彈性", type: 7 },
+    { text: "跟人討論後再決定", type: 0 },
+    { text: "謹慎蒐集資料後決定", type: 0 },
+    { text: "按照計畫走", type: 0 },
+  ]},
+  // Type 8
+  { text: "💪 你在壓力下的反應是？", options: [
+    { text: "更強勢、主動掌控局面", type: 8 },
+    { text: "尋求幫助或支持", type: 0 },
+    { text: "退縮、需要時間消化", type: 0 },
+    { text: "維持表面平靜，內心處理", type: 0 },
+  ]},
+  { text: "🔥 你認為力量和控制感對你有多重要？", options: [
+    { text: "非常重要，我不喜歡被人控制", type: 8 },
+    { text: "有點重要，我希望有自主權", type: 0 },
+    { text: "普通，合作比控制重要", type: 0 },
+    { text: "不重要，我不需要掌控一切", type: 0 },
+  ]},
+  { text: "🦁 你通常如何在群體中展現自己？", options: [
+    { text: "直接、強烈，很難被忽略", type: 8 },
+    { text: "活潑，吸引人的注意", type: 0 },
+    { text: "溫和，偏向融入", type: 0 },
+    { text: "安靜，存在感低", type: 0 },
+  ]},
+  // Type 9
+  { text: "☮️ 你在人際衝突中最常的反應是？", options: [
+    { text: "盡力避免衝突，希望大家和平相處", type: 9 },
+    { text: "勇敢表達自己的立場", type: 0 },
+    { text: "先退一步，之後再處理", type: 0 },
+    { text: "直接找對方談清楚", type: 0 },
+  ]},
+  { text: "😌 你在什麼狀況下最放鬆？", options: [
+    { text: "周圍沒有紛爭，大家和諧相處", type: 9 },
+    { text: "有明確目標且進展順利", type: 0 },
+    { text: "在學習或思考有趣的事", type: 0 },
+    { text: "得到他人的認可和愛", type: 0 },
+  ]},
+  { text: "🌿 你如何看待自己的需求？", options: [
+    { text: "常常忽略自己的需求，優先考量別人", type: 9 },
+    { text: "自己和別人的需求都重要", type: 0 },
+    { text: "自己的需求比較優先", type: 0 },
+    { text: "視情況而定", type: 0 },
+  ]},
+];
+
+// ════════════════════════════════════════════
+//  資料：DISC 結果
+// ════════════════════════════════════════════
+const DISC_RESULT = {
+  D: {
+    emoji: "🦁", name: "主導型 Dominance",
+    tagline: "天生的領導者，勇敢無懼的挑戰者",
+    traits: ["果斷", "直接", "競爭心強", "目標導向", "勇於承擔"],
+    color: "#e05a1e",
+    desc: "你是天生的行動派！面對挑戰你不會退縮，反而會更加興奮。你清楚自己要什麼，說話直接有力，不喜歡拐彎抹角。在需要快速決策和強力推動的場合，你是最佳人選。要注意的是，有時候適度傾聽他人的感受，能讓你走得更遠。",
+    careers: ["創業家", "CEO/總經理", "律師", "業務主管", "運動員", "政治人物", "專案經理"],
+  },
+  I: {
+    emoji: "🦋", name: "影響型 Influence",
+    tagline: "充滿魅力的人際達人，點亮每個場合的太陽",
+    traits: ["熱情", "樂觀", "說服力強", "創意豐富", "善於激勵"],
+    color: "#e0951e",
+    desc: "你是派對裡最閃亮的那顆星！你有天生的魅力，能輕易感染周圍的人，讓大家充滿活力。你的創意和熱情是最大的資產，在需要激勵人心、建立關係的場合，你無可匹敵。記得在熱情之餘，給一些執行計畫的時間，創意才能落地。",
+    careers: ["行銷/廣告", "公關", "演員/主持人", "教師/講師", "業務", "社群媒體創作者", "品牌設計師"],
+  },
+  S: {
+    emoji: "🌳", name: "穩健型 Steadiness",
+    tagline: "溫暖可靠的守護者，讓團隊穩如磐石",
+    traits: ["耐心", "忠誠", "善於傾聽", "穩定可靠", "重視關係"],
+    color: "#2e9e50",
+    desc: "你是團隊最重要的基石！你有令人安心的穩定感，是大家最信任的那個人。你不喜歡衝突，總是想辦法讓每個人都感到舒服。你的耐心和同理心讓你成為出色的傾聽者。偶爾嘗試說出自己的需求，讓別人也有機會照顧你。",
+    careers: ["諮商師/心理師", "社工", "護理師", "人資", "行政", "老師", "客服", "家庭治療師"],
+  },
+  C: {
+    emoji: "🔬", name: "謹慎型 Conscientiousness",
+    tagline: "精準嚴謹的完美主義者，追求卓越的分析高手",
+    traits: ["細心", "分析力強", "高標準", "系統化", "追求完美"],
+    color: "#1e56e0",
+    desc: "你是品質的守門員！你對細節的敏銳度超乎常人，凡事要求精準和完整。你會花大量時間確保每個細節正確，這讓你的作品總是令人讚嘆。你擅長邏輯分析，能看出別人忽略的問題。適時放鬆對完美的要求，有時完成比完美更重要。",
+    careers: ["工程師/程式設計師", "數據分析師", "研究員/科學家", "財務/會計", "醫師", "法官", "架構師"],
+  },
+};
+
+// ════════════════════════════════════════════
+//  資料：九型人格結果
+// ════════════════════════════════════════════
+const ENNEA_RESULT = {
+  1: {
+    emoji: "⚖️", name: "第一型：完美主義者",
+    tagline: "追求正確，致力讓世界更美好",
+    traits: ["原則性強", "自律", "理性", "高道德標準", "改革精神"],
+    color: "#8b5cf6",
+    desc: "你是一個有強烈使命感的人，心中有一把「應該如何」的尺。你對自己和他人的要求都很高，致力讓事情更正確、更完善。你的批判性思考和道德感是珍貴的資產，但記得：不完美也是成長的一部分。",
+    careers: ["法官/律師", "教師/教授", "品管工程師", "稽核", "社會改革家", "宗教人士", "作家"],
+  },
+  2: {
+    emoji: "💖", name: "第二型：助人者",
+    tagline: "用愛溫暖世界，無私奉獻的心靈守護者",
+    traits: ["體貼", "慷慨", "善解人意", "情感豐富", "關懷他人"],
+    color: "#ec4899",
+    desc: "你天生就是別人的支柱。你有超強的同理心，能感受到別人的需求，並且總是願意伸出援手。你用付出和關愛建立深厚的人際關係。記得，照顧好自己的需求，才能更持久地照顧別人。",
+    careers: ["護理師", "社工師", "心理諮商", "教師", "志工組織", "人資", "家庭照顧者"],
+  },
+  3: {
+    emoji: "🏅", name: "第三型：成就者",
+    tagline: "閃耀舞台的績效之星，追夢不停歇",
+    traits: ["目標導向", "有魅力", "高效率", "適應力強", "企圖心旺"],
+    color: "#f59e0b",
+    desc: "你是天生的贏家。你以高效率和強烈的成就動機在各個領域發光發熱。你懂得如何在不同場合展現最佳狀態，讓自己成為眾人矚目的焦點。提醒自己：真正的成功不只是外在成就，內心的滿足同樣重要。",
+    careers: ["企業主管", "業務/行銷", "演員/藝人", "運動員", "政治家", "品牌顧問", "激勵講師"],
+  },
+  4: {
+    emoji: "🎭", name: "第四型：浪漫主義者",
+    tagline: "獨特靈魂的創意詩人，感受最深的藝術家",
+    traits: ["感情細膩", "富創造力", "追求獨特", "深度思考", "審美敏銳"],
+    color: "#6366f1",
+    desc: "你有著豐富的內心世界，對美與真實有獨到的感受力。你不願意活在表面，渴望深度的情感連結和真實的自我表達。你的創意和感受力是最珍貴的天賦。學習欣賞當下的美好，不必一直在缺失中尋找意義。",
+    careers: ["藝術家", "音樂家", "作家/詩人", "設計師", "電影導演", "心理治療師", "攝影師"],
+  },
+  5: {
+    emoji: "🔭", name: "第五型：觀察者",
+    tagline: "深刻思考的智識探索者，洞悉萬物的智者",
+    traits: ["智識豐富", "觀察力強", "獨立自主", "邏輯清晰", "博學多聞"],
+    color: "#0ea5e9",
+    desc: "你對知識有無盡的渴望，擅長深度分析和獨立思考。你喜歡在自己的知識領域深耕，觀察世界而不急著介入。你的洞察力讓你能看見他人忽略的細節。學習與人分享你的思想，世界需要你的智慧。",
+    careers: ["科學家/研究員", "工程師", "哲學家", "分析師", "IT/資訊安全", "學者", "偵探/鑑識"],
+  },
+  6: {
+    emoji: "🛡️", name: "第六型：忠誠者",
+    tagline: "可靠的守護者，用謹慎換來真正的安全",
+    traits: ["忠誠", "負責任", "謹慎", "善於預測風險", "重視安全"],
+    color: "#10b981",
+    desc: "你是最值得信賴的那個人。你對承諾認真，對忠誠看得比什麼都重。你天生對潛在風險敏銳，這讓你能在問題發生前提前預防。你對人真誠，也渴望真誠的回應。練習相信自己的判斷，你比自己以為的更有力量。",
+    careers: ["法律/合規", "保險顧問", "軍警消", "行政管理", "品管", "危機處理", "心理師"],
+  },
+  7: {
+    emoji: "🎡", name: "第七型：享樂主義者",
+    tagline: "擁抱無限可能的冒險家，把生活過成嘉年華",
+    traits: ["樂觀開朗", "充滿好奇", "自由奔放", "多才多藝", "行動力強"],
+    color: "#f97316",
+    desc: "你的人生就是一場精彩的冒險！你對世界充滿好奇，總能從任何情況中找到樂趣和意義。你的樂觀和創造力具有感染力，讓身邊的人也充滿活力。練習在深度體驗中放慢腳步，快樂可以更持久。",
+    careers: ["創業家", "旅遊/探險", "節目主持人", "活動企劃", "廚師", "記者", "創意總監"],
+  },
+  8: {
+    emoji: "🦅", name: "第八型：挑戰者",
+    tagline: "無畏的力量象徵，保護弱者的強大鬥士",
+    traits: ["強大自信", "保護欲強", "果敢直接", "正義感強", "有領袖氣質"],
+    color: "#ef4444",
+    desc: "你天生散發強大的氣場，讓人不敢小覷。你不怕衝突，甚至把挑戰當成磨練。你強烈的保護欲讓你願意為弱者站出來對抗不公。你的力量是天賦，但也記得展現溫柔的一面，那才是真正的強大。",
+    careers: ["CEO/領導人", "律師", "警察/軍人", "政治人物", "運動教練", "危機顧問", "社會運動家"],
+  },
+  9: {
+    emoji: "🌊", name: "第九型：和平使者",
+    tagline: "讓世界和諧共存的溫柔橋樑",
+    traits: ["隨和平靜", "善解人意", "包容力強", "善於調解", "心胸寬廣"],
+    color: "#14b8a6",
+    desc: "你的存在本身就是一種安定的力量。你有超強的包容心，能理解並接受各種不同的觀點，是天生的調解高手。你的平靜讓身邊的人感到放鬆。記得：你的想法和需求同樣重要，勇敢說出來吧！",
+    careers: ["外交官", "調解人/仲裁", "心理師/諮商師", "宗教人士", "社工", "人資", "教師"],
+  },
+};
+
+// ════════════════════════════════════════════
+//  應用狀態
+// ════════════════════════════════════════════
+let state = {
+  page: 'home',       // home | disc | ennea | disc-result | ennea-result
+  qIndex: 0,
+  answers: { D:0, I:0, S:0, C:0 },
+  ennea: {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0},
+};
+
+const app = document.getElementById('app');
+
+function render() {
+  app.style.opacity = '0';
+  app.style.transform = 'translateY(16px) scale(0.97)';
+  setTimeout(() => {
+    buildPage();
+    app.style.transition = 'all 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+    app.style.opacity = '1';
+    app.style.transform = 'translateY(0) scale(1)';
+  }, 180);
+}
+
+function buildPage() {
+  if (state.page === 'home') renderHome();
+  else if (state.page === 'disc') renderQuestion(DISC_QUESTIONS, 'disc', 'DISC 人格測驗', '#e05a1e');
+  else if (state.page === 'ennea') renderQuestion(ENNEA_QUESTIONS, 'ennea', '九型人格測驗', '#6366f1');
+  else if (state.page === 'disc-result') renderDiscResult();
+  else if (state.page === 'ennea-result') renderEnneaResult();
+}
+
+// ── 首頁 ──
+function renderHome() {
+  app.innerHTML = `
+    <div class="home-title">✨ 生涯探索測驗</div>
+    <div class="home-subtitle">認識自己，探索無限可能的未來</div>
+    <div class="test-grid">
+      <div class="test-card disc-card" onclick="startTest('disc')">
+        <span class="emoji">🎯</span>
+        <div class="t-name">DISC 人格測驗</div>
+        <div class="t-desc">了解你的行為風格，發現你的天然優勢與合適角色</div>
+        <span class="t-count">20 道題 · 約 5 分鐘</span>
+      </div>
+      <div class="test-card ennea-card" onclick="startTest('ennea')">
+        <span class="emoji">🔮</span>
+        <div class="t-name">九型人格測驗</div>
+        <div class="t-desc">深入了解你的動機、恐懼與核心性格，探索靈魂的樣貌</div>
+        <span class="t-count">27 道題 · 約 8 分鐘</span>
+      </div>
+    </div>
+    <button class="start-all-btn" onclick="startTest('disc')">🚀 開始測驗</button>
+  `;
+}
+
+function startTest(type) {
+  state.page = type;
+  state.qIndex = 0;
+  state.answers = { D:0, I:0, S:0, C:0 };
+  state.ennea = {1:0,2:0,3:0,4:0,5:0,6:0,7:0,8:0,9:0};
+  render();
+}
+
+// ── 題目頁 ──
+function renderQuestion(questions, type, label, color) {
+  const q = questions[state.qIndex];
+  const total = questions.length;
+  const pct = Math.round((state.qIndex / total) * 100);
+  const letters = ['A','B','C','D'];
+
+  app.innerHTML = `
+    <div class="test-header">
+      <div class="test-label" style="color:${color}">${label}</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width:${pct}%"></div>
+      </div>
+      <div class="progress-text">${state.qIndex + 1} / ${total}</div>
+    </div>
+    <div class="question-num">第 ${state.qIndex + 1} 題</div>
+    <div class="question-text">${q.text}</div>
+    <div class="options-list">
+      ${q.options.map((o, i) => `
+        <button class="option-btn" onclick="selectOption('${type}', ${i})">
+          <span class="option-label">${letters[i]}</span>
+          <span>${o.text}</span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectOption(type, optIndex) {
+  const questions = type === 'disc' ? DISC_QUESTIONS : ENNEA_QUESTIONS;
+  const q = questions[state.qIndex];
+  const opt = q.options[optIndex];
+
+  // 動畫
+  const btns = app.querySelectorAll('.option-btn');
+  btns.forEach(b => b.classList.remove('selected'));
+  btns[optIndex].classList.add('selected');
+
+  setTimeout(() => {
+    if (type === 'disc') {
+      state.answers[opt.type]++;
+    } else {
+      if (opt.type !== 0) state.ennea[opt.type]++;
+    }
+
+    state.qIndex++;
+    if (state.qIndex >= questions.length) {
+      state.page = type === 'disc' ? 'disc-result' : 'ennea-result';
+    }
+    render();
+  }, 350);
+}
+
+// ── DISC 結果 ──
+function renderDiscResult() {
+  const scores = state.answers;
+  const total = Object.values(scores).reduce((a,b)=>a+b, 0) || 1;
+  const winner = Object.entries(scores).sort((a,b)=>b[1]-a[1])[0][0];
+  const r = DISC_RESULT[winner];
+  const barColors = { D:'#e05a1e', I:'#e0951e', S:'#2e9e50', C:'#1e56e0' };
+  const labels = { D:'D 主導型', I:'I 影響型', S:'S 穩健型', C:'C 謹慎型' };
+
+  app.innerHTML = `
+    <div class="result-hero">
+      <span class="result-emoji">${r.emoji}</span>
+      <div class="result-type">${r.name}</div>
+      <div class="result-tagline">${r.tagline}</div>
+      <div class="trait-tags">${r.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('')}</div>
+    </div>
+    <div class="score-bars">
+      ${Object.entries(scores).map(([k,v]) => `
+        <div class="score-row">
+          <div class="score-row-label">
+            <span>${labels[k]}</span>
+            <span>${Math.round(v/total*100)}%</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-val" style="width:${Math.round(v/total*100)}%; background:${barColors[k]}"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="desc-box" style="border-color:${r.color}">${r.desc}</div>
+    <div class="career-section">
+      <h3>🎯 適合的職業方向</h3>
+      <div class="career-tags">${r.careers.map(c=>`<span class="career-tag">${c}</span>`).join('')}</div>
+    </div>
+    <div class="section-divider">繼續探索</div>
+    <div class="action-row">
+      <button class="btn-secondary" onclick="startTest('ennea')">🔮 做九型人格</button>
+      <button class="btn-primary" onclick="goHome()">🏠 回首頁</button>
+    </div>
+  `;
+}
+
+// ── 九型人格結果 ──
+function renderEnneaResult() {
+  const scores = state.ennea;
+  const sorted = Object.entries(scores).sort((a,b)=>b[1]-a[1]);
+  const [topType] = sorted[0];
+  const r = ENNEA_RESULT[topType];
+  const typeNames = {1:'一',2:'二',3:'三',4:'四',5:'五',6:'六',7:'七',8:'八',9:'九'};
+  const max = sorted[0][1] || 1;
+
+  app.innerHTML = `
+    <div class="result-hero">
+      <span class="result-emoji">${r.emoji}</span>
+      <div class="result-type">${r.name}</div>
+      <div class="result-tagline">${r.tagline}</div>
+      <div class="trait-tags">${r.traits.map(t=>`<span class="trait-tag">${t}</span>`).join('')}</div>
+    </div>
+    <div class="score-bars">
+      ${sorted.slice(0,5).map(([k,v]) => `
+        <div class="score-row">
+          <div class="score-row-label">
+            <span>第${typeNames[k]}型</span>
+            <span>${v} 分</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-val" style="width:${Math.round(v/max*100)}%; background:${ENNEA_RESULT[k].color}"></div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="desc-box" style="border-color:${r.color}">${r.desc}</div>
+    <div class="career-section">
+      <h3>🎯 適合的職業方向</h3>
+      <div class="career-tags">${r.careers.map(c=>`<span class="career-tag">${c}</span>`).join('')}</div>
+    </div>
+    <div class="section-divider">繼續探索</div>
+    <div class="action-row">
+      <button class="btn-secondary" onclick="startTest('disc')">🎯 做 DISC 測驗</button>
+      <button class="btn-primary" onclick="goHome()">🏠 回首頁</button>
+    </div>
+  `;
+}
+
+function goHome() {
+  state.page = 'home';
+  render();
+}
+
+// 啟動
+render();
+</script>
+</body>
+</html>
